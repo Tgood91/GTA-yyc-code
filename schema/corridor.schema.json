@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Tgood91/GTA-yyc-code/schema/corridor.schema.json",
+  "title": "Corridor GeoJSON",
+  "description": "bc_ab_corridor.geojson and albro_highfield_primrose.geojson as the Android Studio CorridorGeoJsonParser.kt reads them. Required keys are the ones the parser reads with getString/getDouble, which throw when a key is missing.",
+  "type": "object",
+  "required": ["type", "features"],
+  "properties": {
+    "type": { "const": "FeatureCollection" },
+    "bbox": {
+      "type": "array",
+      "prefixItems": [
+        { "$ref": "#/$defs/lon" },
+        { "$ref": "#/$defs/lat" },
+        { "$ref": "#/$defs/lon" },
+        { "$ref": "#/$defs/lat" }
+      ],
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "metadata": { "type": "object" },
+    "features": {
+      "type": "array",
+      "items": {
+        "oneOf": [{ "$ref": "#/$defs/hub" }, { "$ref": "#/$defs/leg" }]
+      }
+    }
+  },
+  "$defs": {
+    "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+    "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+    "position": {
+      "type": "array",
+      "prefixItems": [{ "$ref": "#/$defs/lon" }, { "$ref": "#/$defs/lat" }],
+      "minItems": 2,
+      "maxItems": 3
+    },
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "hub": {
+      "type": "object",
+      "required": ["type", "properties", "geometry"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "properties": {
+          "type": "object",
+          "required": ["id", "name"],
+          "properties": {
+            "id": { "$ref": "#/$defs/nonEmptyString" },
+            "name": { "$ref": "#/$defs/nonEmptyString" },
+            "area": { "type": ["string", "null"] }
+          }
+        },
+        "geometry": {
+          "type": "object",
+          "required": ["type", "coordinates"],
+          "properties": {
+            "type": { "const": "Point" },
+            "coordinates": { "$ref": "#/$defs/position" }
+          }
+        }
+      }
+    },
+    "leg": {
+      "type": "object",
+      "required": ["type", "properties", "geometry"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "properties": {
+          "type": "object",
+          "required": [
+            "id",
+            "highway",
+            "from",
+            "to",
+            "distance_km",
+            "duration",
+            "delay_level"
+          ],
+          "properties": {
+            "id": { "$ref": "#/$defs/nonEmptyString" },
+            "area": { "type": ["string", "null"] },
+            "road_class": { "enum": ["street", "alley", "path", null] },
+            "travel_mode": { "enum": ["driving", "walking", null] },
+            "highway": { "type": "string" },
+            "from": { "type": "string" },
+            "to": { "type": "string" },
+            "from_id": { "type": ["string", "null"] },
+            "to_id": { "type": ["string", "null"] },
+            "distance_km": { "type": "number", "minimum": 0 },
+            "duration_min": { "type": ["number", "null"], "minimum": 0 },
+            "duration": { "type": "string" },
+            "delay_level": { "type": "string" }
+          }
+        },
+        "geometry": {
+          "type": "object",
+          "required": ["type", "coordinates"],
+          "properties": {
+            "type": { "const": "LineString" },
+            "coordinates": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/position" },
+              "minItems": 2
+            }
+          }
+        }
+      }
+    }
+  }
+}

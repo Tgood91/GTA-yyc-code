@@ -1,0 +1,16 @@
+{
+  "name": "gta-yyc-code",
+  "private": true,
+  "type": "module",
+  "description": "Corridor routing data, exporters and GeoJSON checks",
+  "scripts": {
+    "verify": "tsx verify_geojson.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "ajv": "^8.17.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

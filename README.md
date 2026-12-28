@@ -12,6 +12,7 @@ Corridor routing data and exporters for the Android Studio corridor map
 | `run_corridor.lua` | Exports the whole corridor to `bc_ab_corridor.geojson`. |
 | `route_albro_loop.lua` | Checks the Dartmouth Loop routes and exports `albro_highfield_primrose.geojson`. |
 | `fetch_dartmouth_alleys_paths.py` | Pulls alleys, service lanes and paths from OpenStreetMap and merges them in. |
+| `verify_geojson.ts` | Checks exported GeoJSON against `schema/corridor.schema.json` plus hub, bbox and distance cross-checks. |
 | `darmouth-Lua` | Saved notes the code was built from. |
 
 ## Run
@@ -28,6 +29,15 @@ python3 fetch_dartmouth_alleys_paths.py \
 network; `--print-query` prints the Overpass query.
 
 ## Checks
+
+Before copying files into `res/raw/` (needs Node 20+, `npm ci` once):
+
+```bash
+npm run verify -- bc_ab_corridor.geojson albro_highfield_primrose.geojson
+npm run typecheck
+```
+
+Code checks:
 
 ```bash
 ruff check --select ALL --ignore D203,D213,T201 fetch_dartmouth_alleys_paths.py

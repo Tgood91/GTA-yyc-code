@@ -168,6 +168,10 @@ def overpass_to_features(data: dict[str, Any]) -> list[Feature]:
             "travel_mode": travel_mode,
             "highway": label,
             "osm_highway": str(tags.get("highway", "")).strip().lower(),
+            # The app's parser reads "from"/"to" with getString, which throws
+            # when a key is missing. OSM ways join no named hubs, so send "".
+            "from": "",
+            "to": "",
             "distance_km": distance_km,
             "duration_min": duration_min,
             "duration": format_duration(duration_min),
