@@ -14,6 +14,8 @@ Corridor routing data and exporters for the Android Studio corridor map
 | `bcAbCorridor.ts` | The corridor dataset (`bc_ab_corridor.lua`) in TypeScript, value for value. |
 | `corridorExport.ts`, `export_corridor.ts` | TypeScript port of `run_corridor.lua`: merges the zone, writes the same GeoJSON text and runs the same route checks. |
 | `parkMap.ts`, `parkStreets.ts`, `export_park_map.ts` | Jason MacCullough Park trail map (SVG) drawn from the data: woods, trails, hubs, real street shapes from Mapbox as background, and straight-line legs drawn faint as links. |
+| `fictional/cinderQuay.ts`, `fictional/export_cinder_quay.ts` | Cinder Quay, a made-up waterfront district in the made-up city of Port Varrow: invented streets, landmarks, races, deliveries, collectibles and the fictional Kaiju GT-90 coupe. Local game metres, not real coordinates. |
+| `golden/cinder_quay.golden.svg`, `fictional/cinderQuay.test.ts` | Checks for Cinder Quay (connectivity, walk-only pier and breakwater, race loops, golden SVG). `npm run test:quay`. |
 | `golden/jason_maccullough_park.golden.svg`, `parkMap.golden.test.ts` | Golden SVG for the park map (exact match). |
 | `golden/corridor.golden.geojson`, `corridor.golden.test.ts` | Golden JSON: the Lua and TypeScript exporters must both reproduce this file (features compared by id). |
 | `export_zone.ts` | Writes the TypeScript zone to `tufts_cove_zone.geojson` for the schema check. |
