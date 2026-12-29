@@ -59,6 +59,8 @@ interface Report {
 
 // Hub and leg-end coordinates are written with 6 decimals.
 const COORD_EPS = 1e-6;
+// Maps distances are rounded to 0.01 km (e.g. 0.204 km shows as 0.20).
+const DISTANCE_ROUNDING_KM = 0.005;
 const EARTH_RADIUS_KM = 6371.0088;
 
 // strictTuples off: a GeoJSON position is [lon, lat] with an optional altitude.
@@ -130,8 +132,9 @@ function crossCheck(doc: CorridorCollection, report: Report): void {
       }
     }
     const straightKm = lineLengthKm(coords);
-    // Road distance can't be shorter than the drawn line (1 m rounding slack).
-    if (p.distance_km + 0.001 < straightKm) {
+    // Road distance can't be shorter than the drawn line. Maps gives
+    // distances to 2 decimals, so allow half of 0.01 km for rounding.
+    if (p.distance_km + DISTANCE_ROUNDING_KM < straightKm) {
       warnings.push(
         `leg "${p.id}": distance_km ${p.distance_km} is shorter than its ` +
           `drawn line (${straightKm.toFixed(3)} km)`,
