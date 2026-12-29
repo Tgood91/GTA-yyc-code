@@ -79,7 +79,7 @@
           "properties": {
             "id": { "$ref": "#/$defs/nonEmptyString" },
             "area": { "type": ["string", "null"] },
-            "road_class": { "enum": ["street", "alley", "path", null] },
+            "road_class": { "enum": ["street", "alley", "path", "bridge", null] },
             "travel_mode": { "enum": ["driving", "walking", null] },
             "highway": { "type": "string" },
             "from": { "type": "string" },

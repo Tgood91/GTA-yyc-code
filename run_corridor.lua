@@ -4,6 +4,7 @@
 --
 -- Usage: lua run_corridor.lua [input] [output]
 --   input   a GeoJSON FeatureCollection, or "-" (default) for bc_ab_corridor.lua
+--           merged with tufts_cove_highfield_zone.lua
 --   output  file path, or "-" for stdout (default bc_ab_corridor.geojson)
 
 local helpers = require("helpers")
@@ -15,7 +16,12 @@ local out_path = (arg and arg[2]) or "bc_ab_corridor.geojson"
 
 local corridor
 if in_path == "-" then
-  corridor = require("bc_ab_corridor")
+  -- The zone shares 5 Dartmouth hubs with the corridor; the merge skips those
+  -- and adds its 9 new hubs and 20 legs.
+  local zone = require("tufts_cove_highfield_zone")
+  local stats
+  corridor, stats = zone.merge_into_corridor(require("bc_ab_corridor"))
+  assert(stats.points_added == 9 and stats.lines_added == 20, "Tufts Cove merge")
 else
   local doc, err = loader.load(in_path)
   if not doc then

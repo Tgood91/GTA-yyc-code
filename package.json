@@ -5,7 +5,9 @@
   "description": "Corridor routing data, exporters and GeoJSON checks",
   "scripts": {
     "verify": "tsx verify_geojson.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:zone": "tsx tuftsCoveHighfieldZone.test.ts && lua test_tufts_cove_zone.lua",
+    "zone": "tsx export_zone.ts tufts_cove_zone.geojson && tsx verify_geojson.ts tufts_cove_zone.geojson"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
