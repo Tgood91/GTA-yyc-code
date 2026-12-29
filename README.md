@@ -11,6 +11,9 @@ Corridor routing data and exporters for the Android Studio corridor map
 | `helpers.lua` | Shared exporter helpers: JSON text, coordinates, bbox, file output, route printing. |
 | `tufts_cove_highfield_zone.lua` | Dartmouth, Nova Scotia zone: Tufts Cove, Highfield Park, Albro Lake, Norris Cove, the Mont-Blanc cannon and the Jason MacCullough Park trails (21 hubs, 6 shared with the corridor; 18 driving and 9 walking legs) plus the park woods as a terrain area, with `merge_into_corridor` and an (x, z) metre projection. |
 | `tuftsCoveHighfieldZone.ts` | The same zone in TypeScript: data, terrain, GeoJSON export, (x, z) projection and a Dijkstra router. |
+| `bcAbCorridor.ts` | The corridor dataset (`bc_ab_corridor.lua`) in TypeScript, value for value. |
+| `corridorExport.ts`, `export_corridor.ts` | TypeScript port of `run_corridor.lua`: merges the zone, writes the same GeoJSON text and runs the same route checks. |
+| `golden/corridor.golden.geojson`, `corridor.golden.test.ts` | Golden JSON: the Lua and TypeScript exporters must both reproduce this file (features compared by id). |
 | `export_zone.ts` | Writes the TypeScript zone to `tufts_cove_zone.geojson` for the schema check. |
 | `test_tufts_cove_zone.lua`, `tuftsCoveHighfieldZone.test.ts` | Zone tests: counts, total length, shortest vs fastest from the MacKay Bridge, walking legs, merge. |
 | `run_corridor.lua` | Merges the zone into the corridor and exports it all to `bc_ab_corridor.geojson`. |
@@ -41,6 +44,9 @@ npm run verify -- bc_ab_corridor.geojson albro_highfield_primrose.geojson
 npm run typecheck
 npm run test:zone   # Lua + TypeScript zone tests
 npm run zone        # TypeScript export -> JSON schema check
+npm run corridor    # TypeScript corridor export -> JSON schema check
+npm run test:golden # Lua and TypeScript corridor exports == golden JSON
+npm run golden:update  # regenerate the golden file from Lua after an intended data change
 ```
 
 Code checks:

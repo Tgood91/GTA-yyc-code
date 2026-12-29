@@ -7,7 +7,10 @@
     "verify": "tsx verify_geojson.ts",
     "typecheck": "tsc --noEmit",
     "test:zone": "tsx tuftsCoveHighfieldZone.test.ts && lua test_tufts_cove_zone.lua",
-    "zone": "tsx export_zone.ts tufts_cove_zone.geojson && tsx verify_geojson.ts tufts_cove_zone.geojson"
+    "zone": "tsx export_zone.ts tufts_cove_zone.geojson && tsx verify_geojson.ts tufts_cove_zone.geojson",
+    "corridor": "tsx export_corridor.ts bc_ab_corridor.geojson && tsx verify_geojson.ts bc_ab_corridor.geojson",
+    "test:golden": "tsx corridor.golden.test.ts",
+    "golden:update": "lua run_corridor.lua - golden/corridor.golden.geojson && tsx verify_geojson.ts golden/corridor.golden.geojson"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
