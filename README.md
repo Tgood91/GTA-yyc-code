@@ -13,6 +13,8 @@ Corridor routing data and exporters for the Android Studio corridor map
 | `tuftsCoveHighfieldZone.ts` | The same zone in TypeScript: data, terrain, GeoJSON export, (x, z) projection and a Dijkstra router. |
 | `bcAbCorridor.ts` | The corridor dataset (`bc_ab_corridor.lua`) in TypeScript, value for value. |
 | `corridorExport.ts`, `export_corridor.ts` | TypeScript port of `run_corridor.lua`: merges the zone, writes the same GeoJSON text and runs the same route checks. |
+| `parkMap.ts`, `parkStreets.ts`, `export_park_map.ts` | Jason MacCullough Park trail map (SVG) drawn from the data: woods, trails, hubs, real street shapes from Mapbox as background, and straight-line legs drawn faint as links. |
+| `golden/jason_maccullough_park.golden.svg`, `parkMap.golden.test.ts` | Golden SVG for the park map (exact match). |
 | `golden/corridor.golden.geojson`, `corridor.golden.test.ts` | Golden JSON: the Lua and TypeScript exporters must both reproduce this file (features compared by id). |
 | `export_zone.ts` | Writes the TypeScript zone to `tufts_cove_zone.geojson` for the schema check. |
 | `test_tufts_cove_zone.lua`, `tuftsCoveHighfieldZone.test.ts` | Zone tests: counts, total length, shortest vs fastest from the MacKay Bridge, walking legs, merge. |
@@ -45,7 +47,8 @@ npm run typecheck
 npm run test:zone   # Lua + TypeScript zone tests
 npm run zone        # TypeScript export -> JSON schema check
 npm run corridor    # TypeScript corridor export -> JSON schema check
-npm run test:golden # Lua and TypeScript corridor exports == golden JSON
+npm run test:golden # Lua and TypeScript corridor exports == golden JSON; park map == golden SVG
+npm run park-map    # write jason_maccullough_park.svg
 npm run golden:update  # regenerate the golden file from Lua after an intended data change
 ```
 
