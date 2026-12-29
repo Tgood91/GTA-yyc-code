@@ -1,0 +1,102 @@
+-- run_corridor.lua
+-- Exports the whole corridor (every hub and leg, all layers) as GeoJSON for
+-- the Android Studio "Full Corridor" view.
+--
+-- Usage: lua run_corridor.lua [input] [output]
+--   input   a GeoJSON FeatureCollection, or "-" (default) for bc_ab_corridor.lua
+--   output  file path, or "-" for stdout (default bc_ab_corridor.geojson)
+
+local helpers = require("helpers")
+local loader = require("geojson_loader")
+local pathfinder = require("pathfinder")
+
+local in_path = (arg and arg[1]) or "-"
+local out_path = (arg and arg[2]) or "bc_ab_corridor.geojson"
+
+local corridor
+if in_path == "-" then
+  corridor = require("bc_ab_corridor")
+else
+  local doc, err = loader.load(in_path)
+  if not doc then
+    error(err)
+  end
+  corridor = doc
+end
+
+local json_escape = helpers.json_escape
+local box = helpers.new_bbox()
+local feat_chunks = {}
+local pt_count, line_count = 0, 0
+
+for i = 1, #corridor.features do
+  local f = corridor.features[i]
+  local p = f.properties or {}
+  local g = f.geometry or {}
+  if g.type == "Point" then
+    local lon, lat = g.coordinates[1], g.coordinates[2]
+    helpers.extend_bbox(box, lon, lat)
+    pt_count = pt_count + 1
+    feat_chunks[#feat_chunks + 1] = string.format(
+      '    {"type":"Feature","properties":{"id":%s,"name":%s,"area":%s},'
+        .. '"geometry":{"type":"Point","coordinates":%s}}',
+      json_escape(p.id),
+      json_escape(p.name or p.id),
+      json_escape(p.area or "unknown"),
+      helpers.fmt_coord(lon, lat)
+    )
+  elseif g.type == "LineString" then
+    for j = 1, #g.coordinates do
+      helpers.extend_bbox(box, g.coordinates[j][1], g.coordinates[j][2])
+    end
+    local mode_val = string.lower(tostring(p.travel_mode or "driving"))
+    local road_class = string.lower(tostring(p.road_class or "street"))
+    line_count = line_count + 1
+    feat_chunks[#feat_chunks + 1] = string.format(
+      '    {"type":"Feature","properties":{"id":%s,"area":%s,'
+        .. '"road_class":%s,"travel_mode":%s,"highway":%s,"from":%s,'
+        .. '"to":%s,"from_id":%s,"to_id":%s,"distance_km":%.3f,'
+        .. '"duration_min":%s,"duration":%s,"delay_level":%s},'
+        .. '"geometry":{"type":"LineString","coordinates":[%s]}}',
+      json_escape(p.id or ("edge_" .. i)),
+      json_escape(p.area or "unknown"),
+      json_escape(road_class),
+      json_escape(mode_val),
+      json_escape(p.highway or "Extracted Road"),
+      json_escape(p.from or ""),
+      json_escape(p.to or ""),
+      helpers.json_or_null(p.from_id),
+      helpers.json_or_null(p.to_id),
+      p.distance_km or 0.0,
+      helpers.number_or_null(p.duration_min, 1),
+      json_escape(p.duration or "estimated"),
+      json_escape(p.delay_level or "UNKNOWN"),
+      helpers.fmt_coords(g.coordinates)
+    )
+  end
+end
+
+-- Building the graph checks every leg (negative weights, travel modes).
+local graph = pathfinder.build_graph(corridor, { travel_mode = "all" })
+local hub_count = 0
+for _ in pairs(graph.nodes) do
+  hub_count = hub_count + 1
+end
+
+local doc = helpers.feature_collection(box, {
+  '"crs": "EPSG:4326"',
+  '"layers": ["driving", "walking", "paths"]',
+}, feat_chunks)
+helpers.write_text_file(out_path, doc)
+
+if out_path ~= "-" then
+  print(
+    string.format(
+      "Exported %d points + %d lines (%d graph hubs) -> %s",
+      pt_count,
+      line_count,
+      hub_count,
+      out_path
+    )
+  )
+end

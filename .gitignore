@@ -1,0 +1,5 @@
+*.geojson
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+node_modules/

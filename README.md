@@ -1,1 +1,58 @@
 # GTA-yyc-code
+
+Corridor routing data and exporters for the Android Studio corridor map
+(Full Corridor and Dartmouth Loop views).
+
+| File | What it does |
+|---|---|
+| `bc_ab_corridor.lua` | Corridor dataset: 12 Dartmouth hubs and 21 legs (driving, walking, park paths). |
+| `pathfinder.lua` | Builds the routing graph (`travel_mode`, `include_paths`) and runs Dijkstra. |
+| `geojson_loader.lua` | Distance helpers and a small JSON reader for GeoJSON files. |
+| `helpers.lua` | Shared exporter helpers: JSON text, coordinates, bbox, file output, route printing. |
+| `run_corridor.lua` | Exports the whole corridor to `bc_ab_corridor.geojson`. |
+| `route_albro_loop.lua` | Checks the Dartmouth Loop routes and exports `albro_highfield_primrose.geojson`. |
+| `fetch_dartmouth_alleys_paths.py` | Pulls alleys, service lanes and paths from OpenStreetMap and merges them in. |
+| `verify_geojson.ts` | Checks exported GeoJSON against `schema/corridor.schema.json` plus hub, bbox and distance cross-checks. |
+| `darmouth-Lua` | Saved notes the code was built from. |
+
+## Run
+
+```bash
+lua run_corridor.lua - bc_ab_corridor.geojson
+lua route_albro_loop.lua albro_highfield_primrose.geojson
+python3 fetch_dartmouth_alleys_paths.py \
+  --out dartmouth_alleys_paths.geojson \
+  --merge-into albro_highfield_primrose.geojson
+```
+
+`--input saved_overpass.json` reads a saved Overpass response instead of the
+network; `--print-query` prints the Overpass query.
+
+## Checks
+
+Before copying files into `res/raw/` (needs Node 20+, `npm ci` once):
+
+```bash
+npm run verify -- bc_ab_corridor.geojson albro_highfield_primrose.geojson
+npm run typecheck
+```
+
+Code checks:
+
+```bash
+ruff check --select ALL --ignore D203,D213,T201 fetch_dartmouth_alleys_paths.py
+ruff format --check fetch_dartmouth_alleys_paths.py
+flake8 --max-line-length=88 fetch_dartmouth_alleys_paths.py
+mypy --strict fetch_dartmouth_alleys_paths.py
+bandit fetch_dartmouth_alleys_paths.py
+luacheck --globals arg --max-line-length 88 *.lua
+stylua --check --indent-type Spaces --indent-width 2 --column-width 88 *.lua
+```
+
+## Known gaps
+
+- The three original driving legs between Albro Lake, Highfield Park Dr and
+  Primrose St use placeholder per-leg values (marked in `bc_ab_corridor.lua`).
+  Only their totals were in the notes.
+- The BC-AB and North AB parts of the corridor were not in the notes, so the
+  dataset holds only the Nova Scotia (Dartmouth) part so far.
