@@ -2,16 +2,18 @@ import assert from "node:assert/strict";
 import {
   TUFTS_COVE_EDGES,
   TUFTS_COVE_NODES,
+  TUFTS_COVE_TERRAIN,
   ZONE_ORIGIN,
   findShortestPath,
   latLonToWorldXZ,
 } from "./tuftsCoveHighfieldZone.ts";
 
-assert.equal(TUFTS_COVE_NODES.length, 14);
-assert.equal(TUFTS_COVE_EDGES.length, 20);
+assert.equal(TUFTS_COVE_NODES.length, 21);
+assert.equal(TUFTS_COVE_EDGES.length, 27);
+assert.equal(TUFTS_COVE_TERRAIN.length, 1);
 assert.equal(
   TUFTS_COVE_EDGES.reduce((sum, e) => sum + e.lengthM, 0),
-  30_090,
+  31_447,
 );
 
 const origin = latLonToWorldXZ(ZONE_ORIGIN.lat, ZONE_ORIGIN.lon);
@@ -47,4 +49,19 @@ assert.equal(
   null,
 );
 
-console.log("TypeScript zone checks passed: 14 hubs, 20 legs (30.09 km total).");
+// Park trails under the trees: Joseph Young St -> cannon (walking only).
+const toCannon = findShortestPath("joseph_young_st", "hfx_explosion_cannon", {
+  travelMode: "walking",
+});
+assert.ok(toCannon);
+assert.equal(toCannon.totalLengthM, 892);
+assert.equal(toCannon.nodeIds[1], "mac_trail_fork_west");
+
+// The woods outline is a closed ring.
+const ring = TUFTS_COVE_TERRAIN[0]?.coordinates[0];
+assert.ok(ring && ring.length >= 4);
+assert.deepEqual(ring[0], ring[ring.length - 1]);
+
+console.log(
+  "TypeScript zone checks passed: 21 hubs, 27 legs (31.45 km total), 1 terrain area.",
+);

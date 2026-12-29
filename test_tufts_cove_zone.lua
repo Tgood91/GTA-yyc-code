@@ -3,7 +3,7 @@ local zone = require("tufts_cove_highfield_zone")
 local pathfinder = require("pathfinder")
 
 local EPS = 1e-6
-local pt_count, line_count, total_m = 0, 0, 0
+local pt_count, line_count, area_count, total_m = 0, 0, 0, 0
 
 for i = 1, #zone.features do
   local f = zone.features[i]
@@ -13,12 +13,15 @@ for i = 1, #zone.features do
     line_count = line_count + 1
     assert(zone.is_road_verified(f), "Edge below 50m: " .. f.properties.id)
     total_m = total_m + f.properties.length_m
+  elseif f.geometry.type == "Polygon" then
+    area_count = area_count + 1
   end
 end
 
-assert(pt_count == 14, "Expected 14 zone hubs")
-assert(line_count == 20, "Expected 20 zone legs")
-assert(total_m == 30090, "Expected 30,090m total road length")
+assert(pt_count == 21, "Expected 21 zone hubs")
+assert(line_count == 27, "Expected 27 zone legs")
+assert(total_m == 31447, "Expected 31,447m total road length")
+assert(area_count == 1, "Expected 1 terrain area (the park woods)")
 
 -- Check world-space origin maps to (0, 0).
 local origin_xz = zone.lat_lon_to_world_xz(zone.ORIGIN.lat, zone.ORIGIN.lon)
@@ -52,12 +55,22 @@ local park_walk = pathfinder.find_shortest_path(
 assert(math.abs(park_walk.total_distance_km - 1.6) < EPS)
 assert(math.abs(park_walk.total_duration_min - 23.0) < EPS)
 
+-- Park trails under the trees: Joseph Young St -> cannon and True North
+-- Crescent -> the 4 Franklyn Court trail end.
+local to_cannon =
+  pathfinder.find_shortest_path(walk_g, "joseph_young_st", "hfx_explosion_cannon")
+assert(math.abs(to_cannon.total_distance_km - 0.892) < EPS)
+assert(to_cannon.node_ids[2] == "mac_trail_fork_west")
+local to_franklyn =
+  pathfinder.find_shortest_path(walk_g, "true_north_cres", "franklyn_ct_trail_end")
+assert(math.abs(to_franklyn.total_distance_km - 0.369) < EPS)
+
 -- Optional merge test if bc_ab_corridor.lua is in the same folder.
 local ok, base = pcall(require, "bc_ab_corridor")
 if ok then
   local _, stats = zone.merge_into_corridor(base)
-  assert(stats.points_added == 9, "Expected 9 new hubs added to corridor")
-  assert(stats.lines_added == 20, "Expected 20 new legs added to corridor")
+  assert(stats.points_added == 15, "Expected 15 new hubs added to corridor")
+  assert(stats.lines_added == 27, "Expected 27 new legs added to corridor")
 end
 
-print("Lua zone checks passed: 14 hubs, 20 legs (30.09 km total).")
+print("Lua zone checks passed: 21 hubs, 27 legs (31.45 km total), 1 terrain area.")

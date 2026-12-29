@@ -9,8 +9,8 @@ Corridor routing data and exporters for the Android Studio corridor map
 | `pathfinder.lua` | Builds the routing graph (`travel_mode`, `include_paths`) and runs Dijkstra. |
 | `geojson_loader.lua` | Distance helpers and a small JSON reader for GeoJSON files. |
 | `helpers.lua` | Shared exporter helpers: JSON text, coordinates, bbox, file output, route printing. |
-| `tufts_cove_highfield_zone.lua` | Dartmouth, Nova Scotia zone: Tufts Cove, Highfield Park, Albro Lake and Norris Cove (14 hubs, 5 shared with the corridor; 18 driving and 2 walking legs), with `merge_into_corridor` and an (x, z) metre projection. |
-| `tuftsCoveHighfieldZone.ts` | The same zone in TypeScript: data, GeoJSON export, (x, z) projection and a Dijkstra router. |
+| `tufts_cove_highfield_zone.lua` | Dartmouth, Nova Scotia zone: Tufts Cove, Highfield Park, Albro Lake, Norris Cove, the Mont-Blanc cannon and the Jason MacCullough Park trails (21 hubs, 6 shared with the corridor; 18 driving and 9 walking legs) plus the park woods as a terrain area, with `merge_into_corridor` and an (x, z) metre projection. |
+| `tuftsCoveHighfieldZone.ts` | The same zone in TypeScript: data, terrain, GeoJSON export, (x, z) projection and a Dijkstra router. |
 | `export_zone.ts` | Writes the TypeScript zone to `tufts_cove_zone.geojson` for the schema check. |
 | `test_tufts_cove_zone.lua`, `tuftsCoveHighfieldZone.test.ts` | Zone tests: counts, total length, shortest vs fastest from the MacKay Bridge, walking legs, merge. |
 | `run_corridor.lua` | Merges the zone into the corridor and exports it all to `bc_ab_corridor.geojson`. |

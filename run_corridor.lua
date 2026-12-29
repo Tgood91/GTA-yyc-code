@@ -17,11 +17,11 @@ local out_path = (arg and arg[2]) or "bc_ab_corridor.geojson"
 local corridor
 if in_path == "-" then
   -- The zone shares 5 Dartmouth hubs with the corridor; the merge skips those
-  -- and adds its 9 new hubs and 20 legs.
+  -- (plus Joseph Young St) and adds its 15 new hubs, 27 legs and 1 terrain area.
   local zone = require("tufts_cove_highfield_zone")
   local stats
   corridor, stats = zone.merge_into_corridor(require("bc_ab_corridor"))
-  assert(stats.points_added == 9 and stats.lines_added == 20, "Tufts Cove merge")
+  assert(stats.points_added == 15 and stats.lines_added == 27, "Tufts Cove merge")
 else
   local doc, err = loader.load(in_path)
   if not doc then
@@ -33,7 +33,7 @@ end
 local json_escape = helpers.json_escape
 local box = helpers.new_bbox()
 local feat_chunks = {}
-local pt_count, line_count = 0, 0
+local pt_count, line_count, area_count = 0, 0, 0
 
 for i = 1, #corridor.features do
   local f = corridor.features[i]
@@ -78,6 +78,26 @@ for i = 1, #corridor.features do
       json_escape(p.duration or "estimated"),
       json_escape(p.delay_level or "UNKNOWN"),
       helpers.fmt_coords(g.coordinates)
+    )
+  elseif g.type == "Polygon" then
+    -- Terrain areas (for example woods): not part of the routing graph.
+    local rings = {}
+    for r = 1, #g.coordinates do
+      local ring = g.coordinates[r]
+      for j = 1, #ring do
+        helpers.extend_bbox(box, ring[j][1], ring[j][2])
+      end
+      rings[r] = "[" .. helpers.fmt_coords(ring) .. "]"
+    end
+    area_count = area_count + 1
+    feat_chunks[#feat_chunks + 1] = string.format(
+      '    {"type":"Feature","properties":{"id":%s,"name":%s,"area":%s,'
+        .. '"terrain":%s},"geometry":{"type":"Polygon","coordinates":[%s]}}',
+      json_escape(p.id or ("area_" .. i)),
+      json_escape(p.name or p.id or ("area_" .. i)),
+      json_escape(p.area or "unknown"),
+      json_escape(p.terrain or "unknown"),
+      table.concat(rings, ",")
     )
   end
 end
@@ -136,9 +156,10 @@ helpers.write_text_file(out_path, doc)
 if out_path ~= "-" then
   print(
     string.format(
-      "Exported %d points + %d lines (%d graph hubs) -> %s",
+      "Exported %d points + %d lines + %d terrain areas (%d graph hubs) -> %s",
       pt_count,
       line_count,
+      area_count,
       hub_count,
       out_path
     )

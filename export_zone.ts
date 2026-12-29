@@ -12,5 +12,6 @@ const collection = toGeoJsonFeatureCollection();
 writeFileSync(outPath, `${JSON.stringify(collection, null, 2)}\n`);
 
 const points = collection.features.filter((f) => f.geometry.type === "Point").length;
-const lines = collection.features.length - points;
-console.log(`Exported ${points} hubs + ${lines} legs -> ${outPath}`);
+const lines = collection.features.filter((f) => f.geometry.type === "LineString").length;
+const areas = collection.features.length - points - lines;
+console.log(`Exported ${points} hubs + ${lines} legs + ${areas} terrain areas -> ${outPath}`);
