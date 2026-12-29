@@ -83,6 +83,44 @@ for _ in pairs(graph.nodes) do
   hub_count = hub_count + 1
 end
 
+-- Route checks on the built-in dataset (skipped for other input files).
+if in_path == "-" then
+  local drive = pathfinder.build_graph(corridor, { travel_mode = "driving" })
+  local walk = pathfinder.build_graph(corridor, { travel_mode = "walking" })
+
+  local bc_ab, bc_err = pathfinder.find_shortest_path(drive, "hope", "calgary")
+  assert(bc_ab, bc_err)
+  -- Sum of the six Mapbox legs: 120.68 + 86.88 + 213.29 + 147.75 + 138.61 + 127.8
+  assert(helpers.approx(bc_ab.total_distance_km, 835.01), "Hope->Calgary: 835.01 km")
+  assert(#bc_ab.edges == 6, "Hope->Calgary: 6 legs")
+  assert(bc_ab.edges[1].highway == "BC-5 Coquihalla Hwy", "Leg 1 is BC-5")
+
+  local north, n_err = pathfinder.find_shortest_path(drive, "calgary", "edmonton")
+  assert(north, n_err)
+  assert(helpers.approx(north.total_distance_km, 300.4), "Calgary->Edmonton: 300.4")
+
+  local through = pathfinder.find_route_with_waypoints(drive, { "hope", "edmonton" })
+  assert(through and #through.edges == 8, "Hope->Edmonton runs through Calgary")
+
+  local walk_res = pathfinder.find_shortest_path(walk, "hope", "calgary")
+  assert(walk_res == nil, "BC-AB must have no walking path")
+  local cross = pathfinder.find_shortest_path(drive, "calgary", "albro_lake")
+  assert(cross == nil, "Alberta and Nova Scotia are separate networks")
+
+  if out_path ~= "-" then
+    print(
+      string.format(
+        "Route checks passed: Hope->Calgary %.2f km (%s), "
+          .. "Calgary->Edmonton %.2f km (%s)",
+        bc_ab.total_distance_km,
+        pathfinder.format_duration(bc_ab.total_duration_min),
+        north.total_distance_km,
+        pathfinder.format_duration(north.total_duration_min)
+      )
+    )
+  end
+end
+
 local doc = helpers.feature_collection(box, {
   '"crs": "EPSG:4326"',
   '"layers": ["driving", "walking", "paths"]',

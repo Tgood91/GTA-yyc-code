@@ -5,7 +5,7 @@ Corridor routing data and exporters for the Android Studio corridor map
 
 | File | What it does |
 |---|---|
-| `bc_ab_corridor.lua` | Corridor dataset: 12 Dartmouth hubs and 21 legs (driving, walking, park paths). |
+| `bc_ab_corridor.lua` | Corridor dataset: BC-AB (Hope to Calgary), North AB (Calgary to Edmonton) and the 12-hub, 21-leg Dartmouth Loop. |
 | `pathfinder.lua` | Builds the routing graph (`travel_mode`, `include_paths`) and runs Dijkstra. |
 | `geojson_loader.lua` | Distance helpers and a small JSON reader for GeoJSON files. |
 | `helpers.lua` | Shared exporter helpers: JSON text, coordinates, bbox, file output, route printing. |
@@ -54,5 +54,6 @@ stylua --check --indent-type Spaces --indent-width 2 --column-width 88 *.lua
 - The three original driving legs between Albro Lake, Highfield Park Dr and
   Primrose St use placeholder per-leg values (marked in `bc_ab_corridor.lua`).
   Only their totals were in the notes.
-- The BC-AB and North AB parts of the corridor were not in the notes, so the
-  dataset holds only the Nova Scotia (Dartmouth) part so far.
+- The BC-AB and North AB legs come from Mapbox Directions (typical traffic),
+  not the Google Maps lookups the Dartmouth legs used, so the two sources can
+  differ by a few percent.
