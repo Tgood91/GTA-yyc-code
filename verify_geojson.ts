@@ -4,7 +4,8 @@
 //      CorridorGeoJsonParser.kt reads is present with the right type.
 //   2. Cross-checks the schema can't express: unique ids, from_id/to_id point
 //      at hubs in the file, leg ends sit on their hubs, bbox covers every
-//      coordinate, and no leg is shorter than the straight line it draws.
+//      coordinate, no leg is shorter than the straight line it draws, and
+//      terrain polygon rings are closed.
 //
 // Usage: npx tsx verify_geojson.ts <file.geojson> [more.geojson ...]
 // Exit code 1 when any file has errors; warnings alone exit 0.
@@ -41,7 +42,13 @@ interface LegFeature {
   geometry: { type: "LineString"; coordinates: Position[] };
 }
 
-type CorridorFeature = HubFeature | LegFeature;
+interface TerrainFeature {
+  type: "Feature";
+  properties: { id: string; name?: string; area?: string | null; terrain: string };
+  geometry: { type: "Polygon"; coordinates: Position[][] };
+}
+
+type CorridorFeature = HubFeature | LegFeature | TerrainFeature;
 
 interface CorridorCollection {
   type: "FeatureCollection";
@@ -55,6 +62,7 @@ interface Report {
   warnings: string[];
   hubs: number;
   legs: number;
+  areas: number;
 }
 
 // Hub and leg-end coordinates are written with 6 decimals.
@@ -93,6 +101,10 @@ function isHub(f: CorridorFeature): f is HubFeature {
   return f.geometry.type === "Point";
 }
 
+function isTerrain(f: CorridorFeature): f is TerrainFeature {
+  return f.geometry.type === "Polygon";
+}
+
 function crossCheck(doc: CorridorCollection, report: Report): void {
   const { errors, warnings } = report;
   const seenIds = new Set<string>();
@@ -106,6 +118,16 @@ function crossCheck(doc: CorridorCollection, report: Report): void {
     if (isHub(f)) {
       hubs.set(id, f);
       allCoords.push(f.geometry.coordinates);
+    } else if (isTerrain(f)) {
+      report.areas++;
+      for (const ring of f.geometry.coordinates) {
+        allCoords.push(...ring);
+        const first = ring[0];
+        const last = ring[ring.length - 1];
+        if (!first || !last || !samePoint(first, last)) {
+          errors.push(`terrain "${id}": polygon ring is not closed`);
+        }
+      }
     } else {
       allCoords.push(...f.geometry.coordinates);
     }
@@ -113,7 +135,7 @@ function crossCheck(doc: CorridorCollection, report: Report): void {
   report.hubs = hubs.size;
 
   for (const f of doc.features) {
-    if (isHub(f)) continue;
+    if (isHub(f) || isTerrain(f)) continue;
     report.legs++;
     const p = f.properties;
     const coords = f.geometry.coordinates;
@@ -164,7 +186,7 @@ function crossCheck(doc: CorridorCollection, report: Report): void {
 }
 
 export function verifyText(text: string): Report {
-  const report: Report = { errors: [], warnings: [], hubs: 0, legs: 0 };
+  const report: Report = { errors: [], warnings: [], hubs: 0, legs: 0, areas: 0 };
   let doc: unknown;
   try {
     doc = JSON.parse(text);
@@ -195,7 +217,7 @@ function main(paths: string[]): number {
     const ok = report.errors.length === 0;
     failed ||= !ok;
     console.log(
-      `${ok ? "PASS" : "FAIL"} ${path}: ${report.hubs} hubs, ${report.legs} legs, ` +
+      `${ok ? "PASS" : "FAIL"} ${path}: ${report.hubs} hubs, ${report.legs} legs, ${report.areas} areas, ` +
         `${report.errors.length} errors, ${report.warnings.length} warnings`,
     );
     for (const e of report.errors) console.log(`  error: ${e}`);
